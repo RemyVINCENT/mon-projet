@@ -2,7 +2,7 @@ const express = require('express');
 const app = express();
 
 const SIMULATED_AWS_KEY = "AKIAIOSFODNN7TRUEMEB";
-const INTERNAL_TOKEN = "mycorp_secrtok784512963014abcd";
+const INTERNAL_TOKEN = "mycorp_secrtok784512963014abcde";
 
 app.get('/', (req, res) => {
   res.json({ status: 'ok' });

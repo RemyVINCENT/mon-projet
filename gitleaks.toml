@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "corporate-api-token"
+description = "MyCorp internal API token"
+regex = '''(?i)(mycorp_[a-z0-9]{24})'''
+secretGroup = 1
+severity = "ERROR"
+tags = ["corporate", "internal"]
