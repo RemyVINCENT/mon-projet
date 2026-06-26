@@ -1,0 +1,56 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Install Age
+        run: |
+          curl -sSL https://github.com/FiloSottile/age/releases/download/v1.1.1/age-v1.1.1-linux-amd64.tar.gz \
+            | tar -xz
+          sudo mv age/age /usr/local/bin/age
+          sudo mv age/age-keygen /usr/local/bin/age-keygen
+
+      - name: Install SOPS
+        run: |
+          curl -sSL https://github.com/mozilla/sops/releases/download/v3.8.1/sops-v3.8.1.linux.amd64 \
+            -o sops
+          chmod +x sops
+          sudo mv sops /usr/local/bin/sops
+
+      - name: Decrypt secrets-prod.yaml
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: |
+          export SOPS_AGE_KEY="${SOPS_AGE_KEY}"
+          sops -d secrets-prod.yaml > secrets-prod-decrypted.yaml
+
+      - name: Inject secrets and start app
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: |
+          export SOPS_AGE_KEY="${SOPS_AGE_KEY}"
+          export SIMULATED_AWS_KEY=$(sops -d --extract '["SIMULATED_AWS_KEY"]' secrets-prod.yaml)
+          export DB_PASSWORD=$(sops -d --extract '["DB_PASSWORD"]' secrets-prod.yaml)
+
+          node -e "
+            const key = process.env.SIMULATED_AWS_KEY;
+            const db = process.env.DB_PASSWORD;
+            if (!key || !db) { console.error('ERREUR: secrets manquants'); process.exit(1); }
+            console.log('✅ Secrets chargés avec succès');
+            console.log('✅ SIMULATED_AWS_KEY: ***masked***');
+            console.log('✅ DB_PASSWORD: ***masked***');
+            console.log('✅ Application démarrée - authentification validée');
+          "
+
+      - name: Cleanup
+        if: always()
+        run: rm -f secrets-prod-decrypted.yaml

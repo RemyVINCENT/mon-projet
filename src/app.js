@@ -1,8 +1,14 @@
 const express = require('express');
 const app = express();
 
-const SIMULATED_AWS_KEY = "AKIAIOSFODNN7TRUEMEB";
-const INTERNAL_TOKEN = "mycorp_secrtok784512963014abcde";
+const AWS_KEY = process.env.AWS_KEY;
+const INTERNAL_TOKEN = process.env.INTERNAL_TOKEN;
+const DB_PASSWORD = process.env.DB_PASSWORD;
+
+if (!AWS_KEY || !INTERNAL_TOKEN || !DB_PASSWORD) {
+  console.error('ERREUR: secrets manquants dans les variables d\'environnement');
+  process.exit(1);
+}
 
 app.get('/', (req, res) => {
   res.json({ status: 'ok' });
@@ -13,4 +19,4 @@ app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
 
-module.exports = app;const NEW_KEY = "AKIAIOSFODNN7EXAMPLE";
+module.exports = app;
