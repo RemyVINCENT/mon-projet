@@ -13,4 +13,4 @@ app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
 
-module.exports = app;
+module.exports = app;const NEW_KEY = "AKIAIOSFODNN7EXAMPLE";
