@@ -1,0 +1,8 @@
+creation_rules:
+  - path_regex: secrets-dev\.yaml$
+    age: >-
+      age1k09v097rwrhv8mkltym4gmk2pf47mvk7fgk6tcm8x0j5ushljqfshypgmy,
+      age1wt9kdjva4rrhpued6rr2wy94eve2wxggc7tmen8ejrkz09vsypuqw4cdty
+
+  - path_regex: secrets-prod\.yaml$
+    age: age1wt9kdjva4rrhpued6rr2wy94eve2wxggc7tmen8ejrkz09vsypuqw4cdty
